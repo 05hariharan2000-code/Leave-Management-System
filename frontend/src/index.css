@@ -1,0 +1,91 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #f4f6fb;
+    color: #202938;
+    font-family: Arial, sans-serif;
+}
+
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #e8efff, #f6f8fc);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    border-radius: 16px;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.form-control,
+.form-select {
+    padding: 11px;
+    border-radius: 8px;
+}
+
+.dashboard-card {
+    border-radius: 14px;
+    transition: transform 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+}
+
+.card {
+    border-radius: 14px;
+}
+
+.table th {
+    color: #667085;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.table td {
+    font-size: 14px;
+}
+
+.status-pending {
+    background: #fff0c2;
+    color: #875d00;
+}
+
+.status-approved {
+    background: #d7f5e4;
+    color: #137342;
+}
+
+.status-rejected {
+    background: #ffe0e0;
+    color: #b42318;
+}
+
+.status-cancelled {
+    background: #e9e9ef;
+    color: #55556a;
+}
+
+@media (max-width: 576px) {
+    .container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .card-body {
+        padding: 16px !important;
+    }
+}
