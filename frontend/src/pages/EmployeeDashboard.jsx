@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+
 import api from "../services/api";
 import Navbar from "../components/Navbar";
 import { setBalance, setLeaves } from "../features/leaveSlice";
@@ -19,10 +21,16 @@ const EmployeeDashboard = () => {
         reason: ""
     });
 
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
+    const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
+
+    // Load employee data
     const loadData = async () => {
         try {
             const [balanceRes, leavesRes] = await Promise.all([
@@ -32,8 +40,12 @@ const EmployeeDashboard = () => {
 
             dispatch(setBalance(balanceRes.data.balance));
             dispatch(setLeaves(leavesRes.data.leaves));
+
         } catch (err) {
-            setError(err.response?.data?.message || "Unable to load dashboard");
+            toast.error(
+                err.response?.data?.message ||
+                "Unable to load dashboard"
+            );
         }
     };
 
@@ -41,19 +53,21 @@ const EmployeeDashboard = () => {
         loadData();
     }, []);
 
+    // Apply for leave
     const handleApply = async (e) => {
         e.preventDefault();
-        setError("");
-        setMessage("");
+
         setLoading(true);
 
         try {
-            await api.post("/leaves/apply", {
+            const response = await api.post("/leaves/apply", {
                 ...form,
                 leave_type_id: Number(form.leave_type_id)
             });
 
-            setMessage("Leave application submitted successfully!");
+            toast.success(
+                `Leave applied successfully! ${response.data.total_working_days} working days requested.`
+            );
 
             setForm({
                 leave_type_id: "2",
@@ -63,13 +77,19 @@ const EmployeeDashboard = () => {
             });
 
             await loadData();
+
         } catch (err) {
-            setError(err.response?.data?.message || "Unable to apply for leave");
+            toast.error(
+                err.response?.data?.message ||
+                "Unable to apply for leave"
+            );
+
         } finally {
             setLoading(false);
         }
     };
 
+    // Cancel leave
     const handleCancel = async (id) => {
         if (!window.confirm("Are you sure you want to cancel this leave?")) {
             return;
@@ -77,11 +97,16 @@ const EmployeeDashboard = () => {
 
         try {
             await api.put(`/leaves/cancel/${id}`);
-            setMessage("Leave cancelled successfully!");
-            setError("");
+
+            toast.success("Leave cancelled successfully!");
+
             await loadData();
+
         } catch (err) {
-            setError(err.response?.data?.message || "Unable to cancel leave");
+            toast.error(
+                err.response?.data?.message ||
+                "Unable to cancel leave"
+            );
         }
     };
 
@@ -90,6 +115,7 @@ const EmployeeDashboard = () => {
             <Navbar />
 
             <main className="container py-4">
+
                 <div className="mb-4">
                     <h2 className="fw-bold">Employee Dashboard</h2>
                     <p className="text-muted">
@@ -97,21 +123,34 @@ const EmployeeDashboard = () => {
                     </p>
                 </div>
 
-                {message && <div className="alert alert-success">{message}</div>}
-                {error && <div className="alert alert-danger">{error}</div>}
-
+                {/* Leave balance cards */}
                 <div className="row g-3 mb-4">
                     {[
-                        { name: "Casual Leave", value: balance?.casual_leave },
-                        { name: "Sick Leave", value: balance?.sick_leave },
-                        { name: "Annual Leave", value: balance?.annual_leave }
+                        {
+                            name: "Casual Leave",
+                            value: balance?.casual_leave
+                        },
+                        {
+                            name: "Sick Leave",
+                            value: balance?.sick_leave
+                        },
+                        {
+                            name: "Annual Leave",
+                            value: balance?.annual_leave
+                        }
                     ].map((item) => (
                         <div className="col-md-4" key={item.name}>
                             <div className="card dashboard-card shadow-sm border-0">
                                 <div className="card-body">
-                                    <p className="text-muted mb-2">{item.name}</p>
+                                    <p className="text-muted mb-2">
+                                        {item.name}
+                                    </p>
+
                                     <h2 className="fw-bold mb-0">
-                                        {item.value ?? "..."} <small className="fs-6 text-muted">days</small>
+                                        {item.value ?? "..."}
+                                        <small className="fs-6 text-muted">
+                                            {" "}days
+                                        </small>
                                     </h2>
                                 </div>
                             </div>
@@ -120,13 +159,22 @@ const EmployeeDashboard = () => {
                 </div>
 
                 <div className="row g-4">
+
+                    {/* Apply leave form */}
                     <div className="col-lg-4">
                         <div className="card shadow-sm border-0">
                             <div className="card-body p-4">
-                                <h5 className="fw-bold mb-3">Apply for Leave</h5>
+
+                                <h5 className="fw-bold mb-3">
+                                    Apply for Leave
+                                </h5>
 
                                 <form onSubmit={handleApply}>
-                                    <label className="form-label">Leave type</label>
+
+                                    <label className="form-label">
+                                        Leave type
+                                    </label>
+
                                     <select
                                         className="form-select mb-3"
                                         value={form.leave_type_id}
@@ -140,24 +188,32 @@ const EmployeeDashboard = () => {
                                         <option value="3">Annual Leave</option>
                                     </select>
 
-                                    <label className="form-label">Start date</label>
+                                    <label className="form-label">
+                                        Start date
+                                    </label>
+
                                     <input
                                         type="date"
                                         className="form-control mb-3"
                                         value={form.start_date}
+                                        min={today}
                                         onChange={(e) => setForm({
                                             ...form,
-                                            start_date: e.target.value
+                                            start_date: e.target.value,
+                                            end_date: ""
                                         })}
                                         required
                                     />
 
-                                    <label className="form-label">End date</label>
+                                    <label className="form-label">
+                                        End date
+                                    </label>
+
                                     <input
                                         type="date"
                                         className="form-control mb-3"
                                         value={form.end_date}
-                                        min={form.start_date || undefined}
+                                        min={form.start_date || today}
                                         onChange={(e) => setForm({
                                             ...form,
                                             end_date: e.target.value
@@ -165,7 +221,15 @@ const EmployeeDashboard = () => {
                                         required
                                     />
 
-                                    <label className="form-label">Reason</label>
+                                    <small className="text-muted d-block mb-3">
+                                        Weekends and public holidays are excluded
+                                        from leave balance deduction.
+                                    </small>
+
+                                    <label className="form-label">
+                                        Reason
+                                    </label>
+
                                     <textarea
                                         className="form-control mb-3"
                                         rows="3"
@@ -175,26 +239,35 @@ const EmployeeDashboard = () => {
                                             reason: e.target.value
                                         })}
                                         placeholder="Enter reason for leave"
+                                        required
                                     />
 
                                     <button
                                         className="btn btn-primary w-100"
                                         disabled={loading}
                                     >
-                                        {loading ? "Submitting..." : "Submit Application"}
+                                        {loading
+                                            ? "Submitting..."
+                                            : "Submit Application"}
                                     </button>
+
                                 </form>
                             </div>
                         </div>
                     </div>
 
+                    {/* Leave history */}
                     <div className="col-lg-8">
                         <div className="card shadow-sm border-0">
                             <div className="card-body p-4">
-                                <h5 className="fw-bold mb-3">My Leave Requests</h5>
+
+                                <h5 className="fw-bold mb-3">
+                                    My Leave Requests
+                                </h5>
 
                                 <div className="table-responsive">
                                     <table className="table align-middle">
+
                                         <thead>
                                             <tr>
                                                 <th>Type</th>
@@ -209,13 +282,23 @@ const EmployeeDashboard = () => {
                                             {leaves.map((leave) => (
                                                 <tr key={leave.id}>
                                                     <td>{leave.leave_type}</td>
-                                                    <td>{new Date(leave.start_date).toLocaleDateString("en-IN")}</td>
-                                                    <td>{new Date(leave.end_date).toLocaleDateString("en-IN")}</td>
+
+                                                    <td>
+                                                        {new Date(leave.start_date)
+                                                            .toLocaleDateString("en-IN")}
+                                                    </td>
+
+                                                    <td>
+                                                        {new Date(leave.end_date)
+                                                            .toLocaleDateString("en-IN")}
+                                                    </td>
+
                                                     <td>
                                                         <span className={`badge status-${leave.status}`}>
                                                             {leave.status}
                                                         </span>
                                                     </td>
+
                                                     <td>
                                                         {leave.status === "pending" && (
                                                             <button
@@ -231,17 +314,23 @@ const EmployeeDashboard = () => {
 
                                             {leaves.length === 0 && (
                                                 <tr>
-                                                    <td colSpan="5" className="text-center text-muted py-4">
+                                                    <td
+                                                        colSpan="5"
+                                                        className="text-center text-muted py-4"
+                                                    >
                                                         No leave requests found
                                                     </td>
                                                 </tr>
                                             )}
                                         </tbody>
+
                                     </table>
                                 </div>
+
                             </div>
                         </div>
                     </div>
+
                 </div>
             </main>
         </>
