@@ -45,7 +45,7 @@ const Login = () => {
                 <div className="card-body p-4 p-md-5">
                     <h2 className="fw-bold text-center">Welcome Back</h2>
                     <p className="text-muted text-center mb-4">
-                        Sign in to your LeaveFlow account
+                        Sign in to your account
                     </p>
 
                     {error && (

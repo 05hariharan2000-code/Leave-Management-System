@@ -94,7 +94,7 @@ export const login = async (req, res) => {
             });
         }
 
-        // Generate JWT token
+        // Generate JWT token  we ned employee id and role
         const token = jwt.sign(
             {
                 id: employee.id,

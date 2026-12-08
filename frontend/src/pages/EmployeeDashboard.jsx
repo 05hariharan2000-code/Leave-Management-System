@@ -51,7 +51,7 @@ const EmployeeDashboard = () => {
 
     useEffect(() => {
         loadData();
-    }, []);
+    }, []);       //updater function which load new data//
 
     // Apply for leave
     const handleApply = async (e) => {

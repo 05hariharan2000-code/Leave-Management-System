@@ -28,9 +28,9 @@ router.get("/my-leaves", verifyToken, getMyLeaves);
 router.put("/cancel/:id", verifyToken, cancelLeave);
 
 // Admin: Get all employee leave requests
-router.get("/all", verifyToken, verifyAdmin, getAllLeaves);
+router.get("/all", verifyToken, verifyAdmin, getAllLeaves);   //which send all leaves
 
-router.put("/approve/:id", verifyToken, verifyAdmin, approveLeave);
+router.put("/approve/:id", verifyToken, verifyAdmin, approveLeave);    //res to frontend approve
 
 router.put("/reject/:id", verifyToken, verifyAdmin, rejectLeave);
 

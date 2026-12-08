@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 // Authentication routes
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", authRoutes);   //from authrouter.js//
 app.use("/api/leaves", leaveRoutes);
 
 // Test route

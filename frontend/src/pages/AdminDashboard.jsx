@@ -56,7 +56,7 @@ const AdminDashboard = () => {
                 toast.success("Leave rejected successfully!");
             }
 
-            await loadLeaves();
+            await loadLeaves();  
 
         } catch (err) {
             toast.error(
@@ -66,7 +66,7 @@ const AdminDashboard = () => {
         }
     };
 
-    // Dashboard statistics
+    // Dashboard statistics   display the length //
     const pending = leaves.filter(
         (leave) => leave.status === "pending"
     ).length;

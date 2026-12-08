@@ -7,7 +7,7 @@ export const applyLeave = async (req, res) => {
     try {
         const { leave_type_id, start_date, end_date, reason } = req.body;
 
-        // 1. Validate required fields
+        // 1. Validate required fields  tocheck all field are there
         if (!leave_type_id || !start_date || !end_date || !reason?.trim()) {
             return res.status(400).json({
                 message: "All fields are required"
@@ -50,7 +50,7 @@ export const applyLeave = async (req, res) => {
             });
         }
 
-        // 5. Check leave type
+        // 5. Check leave type  
         const leaveType = await pool.query(
             "SELECT id, name FROM leave_types WHERE id = $1",
             [leave_type_id]
@@ -268,7 +268,7 @@ export const cancelLeave = async (req, res) => {
         });
     }
 };
-
+  //---------------------------------------- function need for  admin (router.get("/all", verifyToken, verifyAdmin, getAllLeaves); )--------------///
 export const getAllLeaves = async (req, res) => {
     try {
         const result = await pool.query(
@@ -338,7 +338,7 @@ export const approveLeave = async (req, res) => {
                         FROM holidays h
                         WHERE h.holiday_date = dates.work_date::date
                     )
-                ) AS total_days
+                ) AS total_days   
 
              FROM leave_requests lr
              JOIN leave_types lt
@@ -348,7 +348,7 @@ export const approveLeave = async (req, res) => {
              FOR UPDATE OF lr`,
             [id]
         );
-
+//total_days for deduction transaction 
         if (leaveResult.rows.length === 0) {
             await client.query("ROLLBACK");
 
@@ -377,14 +377,14 @@ export const approveLeave = async (req, res) => {
             });
         }
 
-        // 4. Select the correct balance column
+        // 4. Select the correct balance column  means When the admin approves it, we need to deduct days from casual_leave, not from sick_leave or annual_leave.
         const balanceColumns = {
             Casual: "casual_leave",
             Sick: "sick_leave",
             Annual: "annual_leave"
         };
 
-        const balanceColumn = balanceColumns[leave.leave_type];
+        const balanceColumn = balanceColumns[leave.leave_type];   //actual coloum user ask for 
 
         if (!balanceColumn) {
             await client.query("ROLLBACK");
@@ -498,7 +498,7 @@ export const rejectLeave = async (req, res) => {
 
         return res.status(200).json({
             message: "Leave rejected successfully",
-            leave: result.rows[0]
+            leave: result.rows[0]    // leav which contain dettail about application
         });
 
     } catch (error) {
